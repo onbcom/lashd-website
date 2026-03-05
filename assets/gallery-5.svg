@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="g5bg" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#E8D5D3"/>
+      <stop offset="100%" stop-color="#C4A265" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#g5bg)"/>
+
+  <!-- Lash lift - natural lashes curling upward -->
+  <g transform="translate(60, 160) scale(1.4)">
+    <!-- Open eye shape -->
+    <path d="M20 180 Q80 120, 170 130 Q250 138, 320 180" stroke="#2C2420" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M20 180 Q80 220, 170 210 Q250 202, 320 180" stroke="#2C2420" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.3"/>
+
+    <!-- Iris and pupil -->
+    <ellipse cx="170" cy="175" rx="30" ry="26" fill="#8B7265" opacity="0.4"/>
+    <ellipse cx="170" cy="175" rx="18" ry="16" fill="#4A3F38" opacity="0.4"/>
+    <circle cx="164" cy="168" r="5" fill="#F7F3EE" opacity="0.3"/>
+
+    <!-- Lifted natural lashes - beautifully curled -->
+    <g stroke="#2C2420" fill="none" stroke-linecap="round">
+      <path d="M40 178 Q28 148, 24 118 Q22 100, 28 86" stroke-width="1.4"/>
+      <path d="M56 170 Q46 140, 42 108 Q40 90, 44 76" stroke-width="1.4"/>
+      <path d="M74 162 Q66 132, 64 100 Q62 80, 66 66" stroke-width="1.4"/>
+      <path d="M92 156 Q88 124, 88 92 Q88 72, 92 58" stroke-width="1.4"/>
+      <path d="M112 150 Q110 118, 112 86 Q114 66, 118 52" stroke-width="1.4"/>
+      <path d="M132 146 Q132 114, 136 82 Q138 62, 142 48" stroke-width="1.3"/>
+      <path d="M152 144 Q154 112, 158 80 Q162 60, 166 48" stroke-width="1.3"/>
+      <path d="M172 142 Q176 110, 182 80 Q186 60, 190 48" stroke-width="1.3"/>
+      <path d="M192 144 Q198 112, 206 82 Q210 64, 214 52" stroke-width="1.3"/>
+      <path d="M212 148 Q220 118, 228 88 Q234 70, 236 58" stroke-width="1.2"/>
+      <path d="M232 154 Q240 126, 250 98 Q256 80, 258 68" stroke-width="1.2"/>
+      <path d="M252 162 Q260 136, 268 110 Q274 94, 276 82" stroke-width="1.1"/>
+      <path d="M270 170 Q278 148, 284 124 Q288 108, 290 98" stroke-width="1"/>
+      <path d="M288 176 Q294 158, 298 138 Q300 124, 302 114" stroke-width="0.9"/>
+    </g>
+
+    <!-- Tint effect - darkened lash color shown by slightly thicker base -->
+    <path d="M30 182 Q80 122, 170 132 Q250 140, 310 178" stroke="#2C2420" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.15"/>
+  </g>
+
+  <text x="300" y="540" font-family="Georgia, serif" font-size="16" fill="#2C2420" opacity="0.5" text-anchor="middle" letter-spacing="0.3em">LASH LIFT</text>
+</svg>

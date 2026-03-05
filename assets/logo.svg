@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" fill="none">
+  <!-- Lash icon mark - stylized eye with lash -->
+  <g transform="translate(0, 10)">
+    <!-- Upper lash line - elegant curve -->
+    <path d="M8 38 Q25 8, 55 28" stroke="#C4A265" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M14 36 Q28 14, 55 28" stroke="#C4A265" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M20 34 Q32 18, 55 28" stroke="#C4A265" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Individual lash strokes fanning out -->
+    <path d="M12 36 Q8 22, 4 12" stroke="#C4A265" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M18 32 Q16 20, 12 8" stroke="#C4A265" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M24 30 Q24 18, 22 6" stroke="#C4A265" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M30 28 Q32 17, 32 5" stroke="#C4A265" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <path d="M36 27 Q40 17, 42 7" stroke="#C4A265" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M42 27 Q47 19, 50 10" stroke="#C4A265" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+    <!-- Lower lid line -->
+    <path d="M10 40 Q30 52, 58 30" stroke="#2C2420" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- Eye shape -->
+    <ellipse cx="34" cy="34" rx="10" ry="7" fill="none" stroke="#2C2420" stroke-width="0.8" opacity="0.4"/>
+    <circle cx="34" cy="34" r="3" fill="#C4A265" opacity="0.6"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="72" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="400" letter-spacing="0.08em" fill="#2C2420">Lashd</text>
+
+  <!-- Tagline -->
+  <text x="74" y="68" font-family="sans-serif" font-size="8.5" font-weight="300" letter-spacing="0.35em" fill="#C4A265" text-transform="uppercase">LASH STUDIO</text>
+</svg>

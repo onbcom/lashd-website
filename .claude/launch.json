@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lash-salon",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "/Users/mzen/Claude/websites/lash-salon", "-l", "3456", "--no-clipboard"],
+      "port": 3456
+    }
+  ]
+}

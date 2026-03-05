@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lashd — Lash Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cream: #F7F3EE;
+            --cream-dark: #EDE7DF;
+            --espresso: #2C2420;
+            --espresso-light: #4A3F38;
+            --gold: #C4A265;
+            --gold-light: #D4BA85;
+            --rose: #C9A9A6;
+            --rose-light: #E8D5D3;
+            --white: #FDFCFA;
+            --text-muted: #8C7E74;
+
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'Outfit', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--cream);
+            color: var(--espresso);
+            font-weight: 300;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ─── GRAIN OVERLAY ─── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ─── NAVIGATION ─── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        nav.scrolled {
+            background: rgba(247, 243, 238, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 1rem 3rem;
+            box-shadow: 0 1px 0 rgba(44, 36, 32, 0.06);
+        }
+
+        .nav-logo {
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .nav-logo img {
+            height: 36px;
+            width: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-family: var(--font-body);
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--espresso-light);
+            text-decoration: none;
+            position: relative;
+            padding-bottom: 2px;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-book-btn {
+            font-family: var(--font-body);
+            font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--white);
+            background: var(--espresso);
+            border: none;
+            padding: 0.75rem 1.8rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s ease;
+        }
+
+        .nav-book-btn:hover {
+            background: var(--gold);
+            color: var(--espresso);
+        }
+
+        /* ─── MOBILE NAV ─── */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 24px;
+            height: 1.5px;
+            background: var(--espresso);
+            transition: all 0.3s ease;
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 70% 20%, rgba(196, 162, 101, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(201, 169, 166, 0.1) 0%, transparent 50%),
+                var(--cream);
+        }
+
+        .hero-decoration {
+            position: absolute;
+            right: -5%;
+            top: 10%;
+            width: 55%;
+            height: 80%;
+            border-radius: 300px 300px 0 0;
+            background:
+                linear-gradient(170deg, var(--rose-light) 0%, var(--cream-dark) 40%, rgba(196, 162, 101, 0.15) 100%);
+            opacity: 0.5;
+        }
+
+        .hero-line {
+            position: absolute;
+            left: 8%;
+            top: 15%;
+            width: 1px;
+            height: 200px;
+            background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+            opacity: 0;
+            animation: lineReveal 1.5s 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes lineReveal {
+            to { opacity: 0.6; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 8%;
+            max-width: 750px;
+        }
+
+        .hero-eyebrow {
+            font-family: var(--font-body);
+            font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3.2rem, 7vw, 6.5rem);
+            font-weight: 300;
+            line-height: 1.05;
+            color: var(--espresso);
+            margin-bottom: 1.8rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1s 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .hero-description {
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 440px;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-primary {
+            display: inline-block;
+            font-family: var(--font-body);
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--white);
+            background: var(--espresso);
+            padding: 1rem 2.4rem;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--gold);
+            color: var(--espresso);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: var(--font-body);
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--espresso-light);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .btn-ghost:hover {
+            color: var(--gold);
+        }
+
+        .btn-ghost svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-ghost:hover svg {
+            transform: translateX(4px);
+        }
+
+        .hero-scroll {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            opacity: 0;
+            animation: fadeUp 1s 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .hero-scroll span {
+            font-size: 0.6rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.4; transform: scaleY(1); }
+            50% { opacity: 1; transform: scaleY(1.2); }
+        }
+
+        /* ─── SECTION COMMON ─── */
+        .section {
+            padding: 7rem 8%;
+        }
+
+        .section-eyebrow {
+            font-family: var(--font-body);
+            font-size: 0.65rem;
+            font-weight: 400;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1.2rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 4vw, 3.5rem);
+            font-weight: 300;
+            line-height: 1.15;
+            margin-bottom: 1.2rem;
+        }
+
+        .section-divider {
+            width: 50px;
+            height: 1px;
+            background: var(--gold);
+            margin-bottom: 1.8rem;
+        }
+
+        .section-description {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 500px;
+            line-height: 1.8;
+        }
+
+        /* ─── MARQUEE ─── */
+        .marquee-section {
+            padding: 2.5rem 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(196, 162, 101, 0.15);
+            border-bottom: 1px solid rgba(196, 162, 101, 0.15);
+            background: var(--white);
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 3rem;
+            animation: marquee 30s linear infinite;
+            width: max-content;
+        }
+
+        .marquee-item {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .marquee-item::after {
+            content: '✦';
+            font-size: 0.6rem;
+            color: var(--gold);
+        }
+
+        @keyframes marquee {
+            to { transform: translateX(-50%); }
+        }
+
+        /* ─── SERVICES ─── */
+        .services {
+            background: var(--white);
+        }
+
+        .services-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .services-header .section-divider {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .services-header .section-description {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: var(--cream);
+            padding: 2.8rem 2.2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: default;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--rose));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(44, 36, 32, 0.06);
+        }
+
+        .service-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.6rem;
+            font-size: 1.1rem;
+            color: var(--gold);
+            transition: all 0.4s ease;
+        }
+
+        .service-card:hover .service-icon {
+            background: var(--gold);
+            color: var(--white);
+        }
+
+        .service-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin-bottom: 0.8rem;
+        }
+
+        .service-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.75;
+            margin-bottom: 1.5rem;
+        }
+
+        .service-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.2rem;
+            border-top: 1px solid rgba(196, 162, 101, 0.15);
+        }
+
+        .service-price .price {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: var(--espresso);
+        }
+
+        .service-price .duration {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+        }
+
+        /* ─── ABOUT ─── */
+        .about {
+            background: var(--cream);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-image {
+            position: relative;
+        }
+
+        .about-image-main {
+            width: 100%;
+            aspect-ratio: 3/4;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-image-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .about-image-main::after {
+            content: '';
+            position: absolute;
+            inset: 20px;
+            border: 1px solid rgba(196, 162, 101, 0.3);
+        }
+
+        .about-image-accent {
+            position: absolute;
+            bottom: -2rem;
+            right: -2rem;
+            width: 180px;
+            height: 180px;
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--white);
+        }
+
+        .about-image-accent-inner {
+            text-align: center;
+        }
+
+        .about-image-accent-inner .number {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .about-image-accent-inner span {
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .about-content .section-description {
+            margin-bottom: 2rem;
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .about-feature {
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+        }
+
+        .about-feature-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .about-feature h4 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+
+        .about-feature p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* ─── GALLERY ─── */
+        .gallery {
+            background: var(--espresso);
+            color: var(--cream);
+            overflow: hidden;
+        }
+
+        .gallery .section-eyebrow {
+            color: var(--gold);
+        }
+
+        .gallery .section-title {
+            color: var(--cream);
+        }
+
+        .gallery .section-description {
+            color: rgba(247, 243, 238, 0.6);
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .gallery-header .section-divider {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .gallery-header .section-description {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto auto;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            aspect-ratio: 1;
+        }
+
+        .gallery-item:nth-child(1) {
+            grid-column: span 2;
+            grid-row: span 2;
+            aspect-ratio: auto;
+        }
+
+        .gallery-item-bg {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .gallery-item-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-item:hover .gallery-item-bg {
+            transform: scale(1.08);
+        }
+
+        .gallery-item-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(44, 36, 32, 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.4s ease;
+        }
+
+        .gallery-item:hover .gallery-item-overlay {
+            background: rgba(44, 36, 32, 0.3);
+        }
+
+        .gallery-item-label {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            color: var(--cream);
+            letter-spacing: 0.15em;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .gallery-item:hover .gallery-item-label {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── TESTIMONIALS ─── */
+        .testimonials {
+            background: var(--cream);
+            text-align: center;
+        }
+
+        .testimonials-header {
+            margin-bottom: 4rem;
+        }
+
+        .testimonials-header .section-divider {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .testimonial-carousel {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .testimonial-slide {
+            display: none;
+        }
+
+        .testimonial-slide.active {
+            display: block;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .testimonial-quote {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 300;
+            font-style: italic;
+            line-height: 1.6;
+            color: var(--espresso);
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .testimonial-quote::before {
+            content: '"';
+            font-family: var(--font-display);
+            font-size: 5rem;
+            color: var(--gold);
+            opacity: 0.3;
+            position: absolute;
+            top: -2rem;
+            left: -0.5rem;
+            line-height: 1;
+        }
+
+        .testimonial-stars {
+            color: var(--gold);
+            font-size: 0.9rem;
+            letter-spacing: 0.3em;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-author {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--espresso);
+            margin-bottom: 0.2rem;
+        }
+
+        .testimonial-role {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .testimonial-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-top: 3rem;
+        }
+
+        .testimonial-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+        }
+
+        .testimonial-dot.active {
+            background: var(--gold);
+            transform: scale(1.2);
+        }
+
+        /* ─── CONTACT / BOOKING ─── */
+        .contact {
+            background: var(--white);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .contact-info .section-description {
+            margin-bottom: 2.5rem;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .contact-detail {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .contact-detail-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(196, 162, 101, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            color: var(--gold);
+        }
+
+        .contact-detail h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.15rem;
+        }
+
+        .contact-detail p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .contact-social {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(196, 162, 101, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--espresso-light);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        /* ─── FORM ─── */
+        .contact-form {
+            background: var(--cream);
+            padding: 3rem;
+        }
+
+        .contact-form h3 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-form > p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.68rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--espresso-light);
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1px solid rgba(44, 36, 32, 0.1);
+            background: var(--white);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 300;
+            color: var(--espresso);
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--gold);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .form-group select {
+            appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23C4A265' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+        }
+
+        .form-submit {
+            width: 100%;
+            font-family: var(--font-body);
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--white);
+            background: var(--espresso);
+            border: none;
+            padding: 1.1rem;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-top: 0.5rem;
+        }
+
+        .form-submit:hover {
+            background: var(--gold);
+            color: var(--espresso);
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: var(--espresso);
+            color: rgba(247, 243, 238, 0.5);
+            padding: 4rem 8% 2rem;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid rgba(247, 243, 238, 0.08);
+        }
+
+        .footer-brand .nav-logo {
+            color: var(--cream);
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand p {
+            font-size: 0.82rem;
+            line-height: 1.7;
+            max-width: 300px;
+        }
+
+        .footer-col h4 {
+            font-family: var(--font-body);
+            font-size: 0.65rem;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col li {
+            margin-bottom: 0.6rem;
+        }
+
+        .footer-col a {
+            color: rgba(247, 243, 238, 0.5);
+            text-decoration: none;
+            font-size: 0.82rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-col a:hover {
+            color: var(--gold);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 2rem;
+            font-size: 0.72rem;
+        }
+
+        /* ─── SCROLL ANIMATIONS ─── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 968px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            .about-image {
+                max-width: 450px;
+            }
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            .footer-top {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .gallery-item:nth-child(1) {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 1.2rem 1.5rem;
+            }
+            .nav-links, .nav-book-btn {
+                display: none;
+            }
+            .nav-toggle {
+                display: flex;
+            }
+            .section {
+                padding: 4.5rem 6%;
+            }
+            .hero-content {
+                padding: 0 6%;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .about-features {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .gallery-item:nth-child(1) {
+                grid-column: span 2;
+            }
+            .footer-top {
+                grid-template-columns: 1fr;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+            .contact-form {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2.6rem;
+            }
+            .hero-actions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .gallery-item:nth-child(1) {
+                grid-column: span 1;
+                grid-row: span 1;
+                aspect-ratio: 4/3;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar">
+        <a href="#" class="nav-logo"><img src="assets/logo.svg" alt="Lashd"></a>
+        <ul class="nav-links">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#testimonials">Reviews</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="#contact" class="nav-book-btn">Book Now</a>
+        <button class="nav-toggle" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-decoration"></div>
+        <div class="hero-line"></div>
+        <div class="hero-content">
+            <p class="hero-eyebrow">Premium Lash Artistry</p>
+            <h1>Unveil Your <em>Natural</em> Elegance</h1>
+            <p class="hero-description">
+                Where artistry meets precision. Bespoke lash extensions tailored to enhance your unique beauty, crafted by certified master lash artists.
+            </p>
+            <div class="hero-actions">
+                <a href="#contact" class="btn-primary">Book Appointment</a>
+                <a href="#services" class="btn-ghost">
+                    Explore Services
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+        <div class="hero-scroll">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee-section">
+        <div class="marquee-track">
+            <span class="marquee-item">Classic Lashes</span>
+            <span class="marquee-item">Volume Sets</span>
+            <span class="marquee-item">Mega Volume</span>
+            <span class="marquee-item">Hybrid Extensions</span>
+            <span class="marquee-item">Lash Lifts</span>
+            <span class="marquee-item">Brow Lamination</span>
+            <span class="marquee-item">Lash Tinting</span>
+            <span class="marquee-item">Classic Lashes</span>
+            <span class="marquee-item">Volume Sets</span>
+            <span class="marquee-item">Mega Volume</span>
+            <span class="marquee-item">Hybrid Extensions</span>
+            <span class="marquee-item">Lash Lifts</span>
+            <span class="marquee-item">Brow Lamination</span>
+            <span class="marquee-item">Lash Tinting</span>
+        </div>
+    </div>
+
+    <!-- SERVICES -->
+    <section class="section services" id="services">
+        <div class="services-header">
+            <p class="section-eyebrow reveal">Our Services</p>
+            <h2 class="section-title reveal reveal-delay-1">Curated Lash Experiences</h2>
+            <div class="section-divider reveal reveal-delay-2"></div>
+            <p class="section-description reveal reveal-delay-3">
+                Each service is a personalized experience designed to complement your eye shape, lifestyle, and aesthetic preferences.
+            </p>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card reveal">
+                <div class="service-icon">✧</div>
+                <h3>Classic Full Set</h3>
+                <p>One extension per natural lash for a subtle, naturally enhanced look. Perfect for everyday elegance.</p>
+                <div class="service-price">
+                    <span class="price">$185</span>
+                    <span class="duration">90 min</span>
+                </div>
+            </div>
+            <div class="service-card reveal reveal-delay-1">
+                <div class="service-icon">❋</div>
+                <h3>Volume Full Set</h3>
+                <p>Handmade fans of 2-6 ultra-fine extensions for a fuller, more dramatic look with beautiful dimension.</p>
+                <div class="service-price">
+                    <span class="price">$265</span>
+                    <span class="duration">120 min</span>
+                </div>
+            </div>
+            <div class="service-card reveal reveal-delay-2">
+                <div class="service-icon">✦</div>
+                <h3>Hybrid Set</h3>
+                <p>The best of both worlds — a mix of classic and volume for textured, multi-dimensional fullness.</p>
+                <div class="service-price">
+                    <span class="price">$225</span>
+                    <span class="duration">105 min</span>
+                </div>
+            </div>
+            <div class="service-card reveal reveal-delay-1">
+                <div class="service-icon">◇</div>
+                <h3>Mega Volume</h3>
+                <p>Ultra-fine fans of 10-16 extensions for a striking, glamorous statement. Our most dramatic look.</p>
+                <div class="service-price">
+                    <span class="price">$320</span>
+                    <span class="duration">150 min</span>
+                </div>
+            </div>
+            <div class="service-card reveal reveal-delay-2">
+                <div class="service-icon">○</div>
+                <h3>Lash Lift & Tint</h3>
+                <p>Enhance your natural lashes with a semi-permanent curl and rich tint. No extensions needed.</p>
+                <div class="service-price">
+                    <span class="price">$95</span>
+                    <span class="duration">60 min</span>
+                </div>
+            </div>
+            <div class="service-card reveal reveal-delay-3">
+                <div class="service-icon">◈</div>
+                <h3>Fill / Touch Up</h3>
+                <p>Maintain your perfect look with a refresh appointment. Available for all extension types.</p>
+                <div class="service-price">
+                    <span class="price">from $85</span>
+                    <span class="duration">45-75 min</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+        <div class="about-grid">
+            <div class="about-image reveal">
+                <div class="about-image-main"><img src="assets/about-portrait.svg" alt="Lash artistry illustration"></div>
+                <div class="about-image-accent">
+                    <div class="about-image-accent-inner">
+                        <div class="number">8+</div>
+                        <span>Years of<br>Experience</span>
+                    </div>
+                </div>
+            </div>
+            <div class="about-content">
+                <p class="section-eyebrow reveal">About Lashd</p>
+                <h2 class="section-title reveal reveal-delay-1">Where Beauty <br>Becomes Art</h2>
+                <div class="section-divider reveal reveal-delay-2"></div>
+                <p class="section-description reveal reveal-delay-3">
+                    Founded on the belief that every pair of eyes tells a unique story, Lashd is a sanctuary for those who appreciate the artistry behind beautiful lashes. Our certified master artists bring years of training and an unwavering eye for detail.
+                </p>
+                <p class="section-description reveal reveal-delay-3" style="margin-top: 1rem;">
+                    We use only premium, cruelty-free products and maintain the highest standards of sanitation in our serene, appointment-only studio.
+                </p>
+                <div class="about-features reveal reveal-delay-4">
+                    <div class="about-feature">
+                        <div class="about-feature-dot"></div>
+                        <div>
+                            <h4>Certified Artists</h4>
+                            <p>Trained & accredited professionals</p>
+                        </div>
+                    </div>
+                    <div class="about-feature">
+                        <div class="about-feature-dot"></div>
+                        <div>
+                            <h4>Premium Products</h4>
+                            <p>Cruelty-free, medical-grade</p>
+                        </div>
+                    </div>
+                    <div class="about-feature">
+                        <div class="about-feature-dot"></div>
+                        <div>
+                            <h4>Bespoke Design</h4>
+                            <p>Tailored to your eye shape</p>
+                        </div>
+                    </div>
+                    <div class="about-feature">
+                        <div class="about-feature-dot"></div>
+                        <div>
+                            <h4>Serene Studio</h4>
+                            <p>Private, relaxing environment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="section gallery" id="gallery">
+        <div class="gallery-header">
+            <p class="section-eyebrow reveal">Our Work</p>
+            <h2 class="section-title reveal reveal-delay-1">The Lashd Portfolio</h2>
+            <div class="section-divider reveal reveal-delay-2"></div>
+            <p class="section-description reveal reveal-delay-3">
+                A curated selection of our lash artistry — each set uniquely designed for the individual.
+            </p>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item reveal">
+                <div class="gallery-item-bg"><img src="assets/gallery-1.svg" alt="Volume Full Set"></div>
+                <div class="gallery-item-overlay">
+                    <span class="gallery-item-label">Volume Full Set</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal reveal-delay-1">
+                <div class="gallery-item-bg"><img src="assets/gallery-2.svg" alt="Classic Natural"></div>
+                <div class="gallery-item-overlay">
+                    <span class="gallery-item-label">Classic Natural</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal reveal-delay-2">
+                <div class="gallery-item-bg"><img src="assets/gallery-3.svg" alt="Mega Volume"></div>
+                <div class="gallery-item-overlay">
+                    <span class="gallery-item-label">Mega Volume</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal reveal-delay-1">
+                <div class="gallery-item-bg"><img src="assets/gallery-4.svg" alt="Hybrid Set"></div>
+                <div class="gallery-item-overlay">
+                    <span class="gallery-item-label">Hybrid Set</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal reveal-delay-2">
+                <div class="gallery-item-bg"><img src="assets/gallery-5.svg" alt="Lash Lift"></div>
+                <div class="gallery-item-overlay">
+                    <span class="gallery-item-label">Lash Lift</span>
+                </div>
+            </div>
+            <div class="gallery-item reveal reveal-delay-3">
+                <div class="gallery-item-bg"><img src="assets/gallery-6.svg" alt="Wispy Set"></div>
+                <div class="gallery-item-overlay">
+                    <span class="gallery-item-label">Wispy Set</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section testimonials" id="testimonials">
+        <div class="testimonials-header">
+            <p class="section-eyebrow reveal">Client Love</p>
+            <h2 class="section-title reveal reveal-delay-1">Words From Our Guests</h2>
+            <div class="section-divider reveal reveal-delay-2"></div>
+        </div>
+        <div class="testimonial-carousel reveal reveal-delay-3">
+            <div class="testimonial-slide active">
+                <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+                <p class="testimonial-quote">
+                    The most beautiful lashes I've ever had. The studio is like a little haven of calm, and the attention to detail is extraordinary. I won't go anywhere else.
+                </p>
+                <p class="testimonial-author">Sophia Laurent</p>
+                <p class="testimonial-role">Regular Client · 2 Years</p>
+            </div>
+            <div class="testimonial-slide">
+                <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+                <p class="testimonial-quote">
+                    I was nervous about extensions for the first time, but the consultation made me feel so comfortable. The results were beyond what I imagined — natural yet glamorous.
+                </p>
+                <p class="testimonial-author">Emma Chen</p>
+                <p class="testimonial-role">First-time Client</p>
+            </div>
+            <div class="testimonial-slide">
+                <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+                <p class="testimonial-quote">
+                    True artistry. My lashes look incredible and the retention is the best I've ever experienced. The whole experience feels like a luxury retreat.
+                </p>
+                <p class="testimonial-author">Isabella Martinez</p>
+                <p class="testimonial-role">Regular Client · 3 Years</p>
+            </div>
+            <div class="testimonial-dots">
+                <button class="testimonial-dot active" data-index="0" aria-label="Testimonial 1"></button>
+                <button class="testimonial-dot" data-index="1" aria-label="Testimonial 2"></button>
+                <button class="testimonial-dot" data-index="2" aria-label="Testimonial 3"></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact">
+        <div class="contact-grid">
+            <div class="contact-info">
+                <p class="section-eyebrow reveal">Get In Touch</p>
+                <h2 class="section-title reveal reveal-delay-1">Book Your <br>Experience</h2>
+                <div class="section-divider reveal reveal-delay-2"></div>
+                <p class="section-description reveal reveal-delay-3">
+                    Ready to elevate your lash game? Book a consultation or appointment — we'd love to welcome you to our studio.
+                </p>
+                <div class="contact-details reveal reveal-delay-3">
+                    <div class="contact-detail">
+                        <div class="contact-detail-icon">✉</div>
+                        <div>
+                            <h4>Email</h4>
+                            <p>hello@lashd.studio</p>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-detail-icon">☏</div>
+                        <div>
+                            <h4>Phone</h4>
+                            <p>(555) 234-5678</p>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-detail-icon">◎</div>
+                        <div>
+                            <h4>Studio</h4>
+                            <p>142 Bloom Street, Suite 3<br>Los Angeles, CA 90028</p>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-detail-icon">◷</div>
+                        <div>
+                            <h4>Hours</h4>
+                            <p>Tue — Sat: 9am — 7pm<br>Sun — Mon: Closed</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-social reveal reveal-delay-4">
+                    <a href="#" class="social-link" aria-label="Instagram">IG</a>
+                    <a href="#" class="social-link" aria-label="TikTok">TK</a>
+                    <a href="#" class="social-link" aria-label="Pinterest">PI</a>
+                    <a href="#" class="social-link" aria-label="Facebook">FB</a>
+                </div>
+            </div>
+
+            <div class="contact-form reveal reveal-delay-2">
+                <h3>Request an Appointment</h3>
+                <p>We'll confirm your booking within 24 hours.</p>
+                <form id="bookingForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" name="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" name="lastName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="service">Service</label>
+                        <select id="service" name="service" required>
+                            <option value="" disabled selected>Select a service</option>
+                            <option value="classic">Classic Full Set — $185</option>
+                            <option value="volume">Volume Full Set — $265</option>
+                            <option value="hybrid">Hybrid Set — $225</option>
+                            <option value="mega">Mega Volume — $320</option>
+                            <option value="lift">Lash Lift & Tint — $95</option>
+                            <option value="fill">Fill / Touch Up — from $85</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Anything else we should know?</label>
+                        <textarea id="message" name="message" placeholder="Preferred date, lash style, allergies..."></textarea>
+                    </div>
+                    <button type="submit" class="form-submit">Request Booking</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="#" class="nav-logo"><img src="assets/logo.svg" alt="Lashd" style="filter: brightness(10);"></a>
+                <p>A sanctuary for lash artistry. Where beauty becomes a refined, personal experience.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#gallery">Gallery</a></li>
+                    <li><a href="#testimonials">Reviews</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="#services">Classic Lashes</a></li>
+                    <li><a href="#services">Volume Lashes</a></li>
+                    <li><a href="#services">Hybrid Sets</a></li>
+                    <li><a href="#services">Lash Lifts</a></li>
+                    <li><a href="#services">Touch Ups</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Connect</h4>
+                <ul>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">TikTok</a></li>
+                    <li><a href="#">Pinterest</a></li>
+                    <li><a href="#">Facebook</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Lashd Studio. All rights reserved.</p>
+            <p>Designed with ♡ in Los Angeles</p>
+        </div>
+    </footer>
+
+    <script>
+        // ─── SCROLL REVEAL ───
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ─── NAVBAR SCROLL ───
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // ─── TESTIMONIAL CAROUSEL ───
+        const slides = document.querySelectorAll('.testimonial-slide');
+        const dots = document.querySelectorAll('.testimonial-dot');
+        let currentSlide = 0;
+        let autoplayInterval;
+
+        function goToSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+
+        function nextSlide() {
+            goToSlide((currentSlide + 1) % slides.length);
+        }
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                clearInterval(autoplayInterval);
+                goToSlide(parseInt(dot.dataset.index));
+                autoplayInterval = setInterval(nextSlide, 5000);
+            });
+        });
+
+        autoplayInterval = setInterval(nextSlide, 5000);
+
+        // ─── FORM HANDLING ───
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('.form-submit');
+            const originalText = btn.textContent;
+            btn.textContent = 'Request Sent ✓';
+            btn.style.background = 'var(--gold)';
+            btn.style.color = 'var(--espresso)';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+                btn.style.color = '';
+                this.reset();
+            }, 3000);
+        });
+
+        // ─── MOBILE NAV ───
+        const navToggle = document.querySelector('.nav-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        navToggle.addEventListener('click', () => {
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+            navLinks.style.position = 'absolute';
+            navLinks.style.top = '100%';
+            navLinks.style.left = '0';
+            navLinks.style.right = '0';
+            navLinks.style.flexDirection = 'column';
+            navLinks.style.background = 'rgba(247, 243, 238, 0.98)';
+            navLinks.style.padding = '1.5rem 2rem';
+            navLinks.style.gap = '1.2rem';
+            navLinks.style.backdropFilter = 'blur(20px)';
+        });
+
+        // Close mobile nav on link click
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    navLinks.style.display = 'none';
+                }
+            });
+        });
+
+        // ─── SMOOTH SCROLL ───
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

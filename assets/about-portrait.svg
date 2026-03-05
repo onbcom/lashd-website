@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EDE7DF"/>
+      <stop offset="50%" stop-color="#E8D5D3"/>
+      <stop offset="100%" stop-color="#D4BA85" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8D5D3"/>
+      <stop offset="100%" stop-color="#D4BA85" stop-opacity="0.5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="40%">
+      <stop offset="0%" stop-color="#C4A265" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#C4A265" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame">
+      <rect x="0" y="0" width="600" height="800" rx="0"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="600" height="800" fill="url(#bg1)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+
+  <!-- Abstract face silhouette - side profile -->
+  <g clip-path="url(#frame)">
+    <!-- Hair flowing -->
+    <path d="M180 100 Q200 80, 280 90 Q360 100, 380 160 Q400 220, 390 320 Q385 400, 420 500 Q440 560, 500 650 Q530 700, 580 780 L600 800 L0 800 L0 600 Q40 500, 80 400 Q120 300, 140 200 Q150 140, 180 100Z" fill="#4A3F38" opacity="0.12"/>
+
+    <!-- Neck and shoulder suggestion -->
+    <path d="M220 520 Q260 500, 300 510 Q380 530, 420 580 Q480 650, 520 780 L100 780 Q140 680, 180 600 Q200 560, 220 520Z" fill="#C9A9A6" opacity="0.2"/>
+
+    <!-- Face shape -->
+    <path d="M220 200 Q230 180, 270 170 Q310 162, 340 175 Q370 190, 375 230 Q380 270, 370 320 Q360 370, 340 400 Q320 430, 290 450 Q260 460, 240 440 Q215 410, 210 370 Q205 330, 210 280 Q212 240, 220 200Z" fill="url(#skin)" opacity="0.35"/>
+
+    <!-- Closed eye - the focal point -->
+    <g transform="translate(245, 260)">
+      <!-- Eye shadow area -->
+      <ellipse cx="45" cy="0" rx="40" ry="12" fill="#C9A9A6" opacity="0.25"/>
+
+      <!-- Closed eyelid line -->
+      <path d="M5 2 Q25 14, 50 12 Q70 10, 88 0" stroke="#4A3F38" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+      <!-- Beautiful lash extensions - fanning out -->
+      <path d="M10 0 Q6 -14, 0 -24" stroke="#2C2420" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M16 -2 Q14 -16, 8 -28" stroke="#2C2420" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M22 -4 Q22 -18, 18 -30" stroke="#2C2420" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M28 -5 Q30 -20, 28 -34" stroke="#2C2420" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M35 -5 Q38 -20, 38 -35" stroke="#2C2420" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M42 -4 Q46 -18, 48 -33" stroke="#2C2420" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M50 -3 Q56 -16, 60 -30" stroke="#2C2420" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M58 -1 Q64 -12, 70 -24" stroke="#2C2420" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M66 1 Q72 -8, 78 -18" stroke="#2C2420" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path d="M74 3 Q80 -4, 84 -12" stroke="#2C2420" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+
+      <!-- Lower lash line - subtle -->
+      <path d="M12 6 Q35 16, 60 14 Q75 12, 84 4" stroke="#4A3F38" stroke-width="0.6" fill="none" stroke-linecap="round" opacity="0.4"/>
+    </g>
+
+    <!-- Eyebrow -->
+    <path d="M255 240 Q280 228, 310 230 Q340 232, 355 240" stroke="#4A3F38" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.3"/>
+
+    <!-- Nose suggestion -->
+    <path d="M270 310 Q265 340, 268 360 Q270 370, 278 375" stroke="#4A3F38" stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.2"/>
+
+    <!-- Lips suggestion -->
+    <path d="M265 405 Q285 395, 310 400 Q325 403, 330 410" stroke="#C9A9A6" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <path d="M265 408 Q290 418, 330 410" stroke="#C9A9A6" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.3"/>
+  </g>
+
+  <!-- Decorative gold elements -->
+  <circle cx="480" cy="150" r="60" fill="none" stroke="#C4A265" stroke-width="0.5" opacity="0.2"/>
+  <circle cx="480" cy="150" r="40" fill="none" stroke="#C4A265" stroke-width="0.5" opacity="0.15"/>
+  <circle cx="120" cy="680" r="80" fill="none" stroke="#C4A265" stroke-width="0.5" opacity="0.12"/>
+
+  <!-- Sparkle accents -->
+  <g fill="#C4A265" opacity="0.4">
+    <circle cx="420" cy="200" r="2"/>
+    <circle cx="450" cy="280" r="1.5"/>
+    <circle cx="160" cy="180" r="1.5"/>
+    <circle cx="480" cy="350" r="1"/>
+  </g>
+</svg>
